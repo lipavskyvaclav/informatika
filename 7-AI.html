@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Umělá inteligence — interaktivní pracovní list</title>
+<style>
+  :root{
+    --paper:#FBF8F0;
+    --paper-line:#D7E1EA;
+    --margin:#C0453A;
+    --ink:#22303F;
+    --ink-soft:#5B6B7A;
+    --accent:#2C6E49;
+    --accent-dark:#1F5136;
+    --gold:#D69A3E;
+    --gold-soft:#F3E1BE;
+    --card:#FFFFFF;
+    --shadow:rgba(34,48,63,0.14);
+    --font-display:Georgia,'Times New Roman',serif;
+    --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+    --font-mono:'Courier New',ui-monospace,SFMono-Regular,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:#E7EDE8;
+    font-family:var(--font-body);
+    color:var(--ink);
+    padding:24px 12px 80px;
+  }
+  .page{
+    max-width:880px;
+    margin:0 auto;
+    background:
+      linear-gradient(90deg, transparent 0 46px, var(--margin) 46px 47.5px, transparent 47.5px 100%),
+      repeating-linear-gradient(var(--paper) 0 31px, var(--paper-line) 31px 32px);
+    background-color:var(--paper);
+    border-radius:6px;
+    box-shadow:0 12px 40px var(--shadow), 0 2px 0 var(--gold);
+    padding:38px 34px 34px 62px;
+    position:relative;
+  }
+  .page::before{
+    content:"";
+    position:absolute;
+    left:14px; top:0; bottom:0; width:14px;
+    background-image:radial-gradient(circle, #C9D6DE 3.5px, transparent 3.6px);
+    background-size:100% 64px;
+    background-position:0 26px;
+  }
+  header.title{
+    margin-bottom:22px;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    font-size:.72rem;
+    color:var(--accent-dark);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow .dice-hero{font-size:1.1rem;}
+  h1{
+    font-family:var(--font-display);
+    font-size:2.1rem;
+    margin:4px 0 10px;
+    color:var(--ink);
+  }
+  .intro{
+    font-size:.98rem;
+    color:var(--ink-soft);
+    line-height:1.5;
+    max-width:60ch;
+  }
+  nav.tasknav{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:22px 0 30px;
+    position:sticky;
+    top:8px;
+    z-index:5;
+  }
+  nav.tasknav button{
+    font-family:var(--font-mono);
+    font-size:.8rem;
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-bottom:3px solid var(--gold);
+    padding:7px 14px;
+    border-radius:5px 5px 3px 3px;
+    cursor:pointer;
+    color:var(--ink-soft);
+    box-shadow:0 2px 6px var(--shadow);
+  }
+  nav.tasknav button.active{
+    color:var(--paper);
+    background:var(--accent);
+    border-bottom-color:var(--accent-dark);
+  }
+  section.task{
+    display:none;
+    margin-bottom:10px;
+    animation:fadeIn .25s ease;
+  }
+  section.task.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  h2.tasktitle{
+    font-family:var(--font-display);
+    font-size:1.32rem;
+    margin:0 0 4px;
+    color:var(--accent-dark);
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  h2.tasktitle .num{
+    font-family:var(--font-mono);
+    font-size:.85rem;
+    background:var(--gold-soft);
+    color:#7A5714;
+    padding:2px 8px;
+    border-radius:3px;
+  }
+  p.taskdesc{
+    color:var(--ink-soft);
+    font-size:.93rem;
+    margin:0 0 18px;
+    line-height:1.5;
+  }
+
+  .picker-block{
+    margin-bottom:16px;
+  }
+  .picker-label{
+    font-size:.82rem;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:8px;
+    display:block;
+  }
+  .picker-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .die-btn{
+    width:56px;height:56px;
+    border-radius:10px;
+    border:none;
+    background:linear-gradient(160deg,var(--accent),var(--accent-dark));
+    color:#fff;
+    font-size:1.7rem;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    box-shadow:0 3px 0 var(--accent-dark), 0 5px 10px var(--shadow);
+    transition:transform .06s ease;
+    flex-shrink:0;
+  }
+  .die-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accent-dark);}
+  .die-btn.rolling{animation:spin .06s linear infinite;}
+  @keyframes spin{
+    0%{transform:rotate(0deg) scale(1);}
+    50%{transform:rotate(8deg) scale(1.06);}
+    100%{transform:rotate(0deg) scale(1);}
+  }
+  .die-btn.landed{animation:bounce .35s ease;}
+  @keyframes bounce{
+    0%{transform:scale(1.25);}
+    60%{transform:scale(.94);}
+    100%{transform:scale(1);}
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .chip{
+    font-size:.8rem;
+    padding:5px 10px;
+    border-radius:14px;
+    border:1.5px solid var(--paper-line);
+    background:var(--card);
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .chip.picked{
+    border-color:var(--gold);
+    background:var(--gold-soft);
+    color:#7A5714;
+    font-weight:700;
+  }
+  .extra-input{
+    margin-top:8px;
+    display:none;
+  }
+  .extra-input.show{display:block;}
+  .extra-input input{
+    font-family:var(--font-body);
+    font-size:.85rem;
+    padding:6px 10px;
+    border-radius:5px;
+    border:1.5px solid var(--paper-line);
+    width:220px;
+  }
+
+  .field-grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 14px;
+    margin-bottom:6px;
+  }
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .field label{
+    font-size:.74rem;
+    color:var(--ink-soft);
+  }
+  .field input[type=text], .field select{
+    font-family:var(--font-body);
+    font-size:.88rem;
+    padding:7px 10px;
+    border-radius:5px;
+    border:1.5px solid var(--paper-line);
+    min-width:150px;
+    background:var(--card);
+  }
+  .field input[type=text]:focus, .field select:focus{
+    outline:2px solid var(--gold);
+    outline-offset:1px;
+  }
+  .field.wide input{min-width:260px;}
+
+  .prompt-box{
+    margin-top:18px;
+    background:#1E2A38;
+    border-radius:8px;
+    padding:16px 18px;
+    position:relative;
+  }
+  .prompt-box .promptlabel{
+    font-family:var(--font-mono);
+    color:var(--gold-soft);
+    font-size:.7rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+    display:block;
+  }
+  .prompt-text{
+    font-family:var(--font-mono);
+    color:#EAF0E8;
+    font-size:.92rem;
+    line-height:1.55;
+    white-space:pre-wrap;
+    min-height:1.4em;
+  }
+  .prompt-text .placeholder{
+    color:#8296A6;
+    font-style:italic;
+  }
+  .copy-btn{
+    margin-top:12px;
+    font-family:var(--font-body);
+    font-size:.82rem;
+    font-weight:700;
+    background:var(--gold);
+    color:#3A2A05;
+    border:none;
+    padding:8px 16px;
+    border-radius:20px;
+    cursor:pointer;
+  }
+  .copy-btn:hover{background:#E3AE58;}
+  .copy-btn.copied{background:var(--accent);color:#fff;}
+
+  .reflect{
+    margin-top:26px;
+    border-top:1.5px dashed var(--paper-line);
+    padding-top:18px;
+  }
+  .reflect h3{
+    font-family:var(--font-display);
+    font-size:1.02rem;
+    margin:0 0 12px;
+    color:var(--ink);
+  }
+  table.reflect-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:16px;
+    font-size:.86rem;
+  }
+  table.reflect-table td{
+    padding:9px 8px;
+    border-bottom:1px solid var(--paper-line);
+    vertical-align:middle;
+  }
+  table.reflect-table td.qtext{color:var(--ink);}
+  .radiogroup{
+    display:flex;
+    gap:12px;
+    white-space:nowrap;
+  }
+  .radiogroup label{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    font-size:.82rem;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .radiogroup input{accent-color:var(--accent);cursor:pointer;}
+
+  textarea.reflect-note{
+    width:100%;
+    min-height:56px;
+    font-family:var(--font-body);
+    font-size:.87rem;
+    padding:9px 11px;
+    border-radius:6px;
+    border:1.5px solid var(--paper-line);
+    resize:vertical;
+    background:var(--card);
+  }
+  textarea.reflect-note:focus{outline:2px solid var(--gold);outline-offset:1px;}
+
+  .group-eval{
+    margin-top:14px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .group-eval .q{
+    font-size:.87rem;
+    color:var(--ink);
+  }
+  .stars{
+    display:flex;
+    gap:3px;
+  }
+  .stars button{
+    background:none;border:none;cursor:pointer;
+    font-size:1.5rem;
+    color:#D8DEE0;
+    padding:0;
+    line-height:1;
+  }
+  .stars button.filled{color:var(--gold);}
+
+  .ing-cols{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:8px;
+  }
+  .ing-col{
+    flex:1 1 220px;
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:8px;
+    padding:12px 14px;
+  }
+  .ing-col h4{
+    margin:0 0 10px;
+    font-size:.84rem;
+    color:var(--accent-dark);
+    font-family:var(--font-display);
+  }
+  .ing-slot{margin-bottom:14px;}
+  .ing-slot:last-child{margin-bottom:0;}
+  .ing-slot .picker-row{gap:10px;}
+  .ing-slot .die-btn{width:44px;height:44px;font-size:1.3rem;}
+  .ing-slot .chips{gap:4px;}
+  .ing-slot .chip{font-size:.72rem;padding:3px 7px;}
+
+  footer.note{
+    margin-top:30px;
+    font-size:.76rem;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+
+  @media(max-width:600px){
+    .page{padding:26px 16px 26px 40px;}
+    h1{font-size:1.6rem;}
+    .field input[type=text], .field select{min-width:130px;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="title">
+    <div class="eyebrow"><span class="dice-hero">⚄</span> Pracovní list · práce s chatbotem</div>
+    <h1>Umělá inteligence</h1>
+    <p class="intro">Místo házení kostkou klikni na kostku u každé kategorie — vylosuje se jedno ze šesti slovíček. Doplň volná políčka, prompt se skládá automaticky dole. Zkopíruj ho a vlož do chatbota. Odpovědi pak spolu ve skupině zhodnoťte.</p>
+  </header>
+
+  <nav class="tasknav" id="tasknav"></nav>
+
+  <!-- ÚKOL 1 -->
+  <section class="task" data-task="1">
+    <h2 class="tasktitle"><span class="num">Úkol 1</span> Vysvětlení tématu</h2>
+    <p class="taskdesc">Vyberte si ve skupině téma (ekosystém, fotosyntéza, duha, třídění odpadu, falešné zprávy, srdce, zimní spánek, čokoláda a psi, chatbot, včely, elektřina…) a vyzkoušejte, jak ho AI vysvětlí různým lidem.</p>
+
+    <div class="picker-block">
+      <span class="picker-label">Komu vysvětlit</span>
+      <div id="picker-t1-komu"></div>
+      <div class="extra-input" id="extra-t1-predmet">
+        <input type="text" id="t1-predmet" placeholder="jaký předmět učí?">
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field wide">
+        <label for="t1-co-select">Vyber téma (nebo napiš vlastní)</label>
+        <select id="t1-co-select">
+          <option value="">— vyber ze seznamu —</option>
+          <option>co je ekosystém</option>
+          <option>jak funguje fotosyntéza</option>
+          <option>jak vzniká duha</option>
+          <option>proč třídit odpad</option>
+          <option>jak poznat falešnou zprávu na internetu</option>
+          <option>co vše dělá srdce</option>
+          <option>jak funguje zimní spánek</option>
+          <option>proč nesmí pes jíst čokoládu</option>
+          <option>jak funguje chatbot</option>
+          <option>jak se dorozumívají včely</option>
+          <option>co je elektřina</option>
+        </select>
+      </div>
+      <div class="field wide">
+        <label for="t1-co">Téma (uprav podle potřeby)</label>
+        <input type="text" id="t1-co" placeholder="např. co je ekosystém">
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <span class="promptlabel">Náš prompt</span>
+      <div class="prompt-text" id="prompt-t1"></div>
+      <button class="copy-btn" data-target="prompt-t1">Kopírovat prompt</button>
+    </div>
+
+    <div class="reflect">
+      <h3>Mé hodnocení</h3>
+      <table class="reflect-table">
+        <tr>
+          <td class="qtext">V odpovědi bylo vysvětleno téma.</td>
+          <td><div class="radiogroup" data-q="t1q1"><label><input type="radio" name="t1q1" value="Ano">Ano</label><label><input type="radio" name="t1q1" value="Ne">Ne</label><label><input type="radio" name="t1q1" value="Částečně">Částečně</label></div></td>
+        </tr>
+        <tr>
+          <td class="qtext">Odpověď byla pro cílovou osobu srozumitelná.</td>
+          <td><div class="radiogroup" data-q="t1q2"><label><input type="radio" name="t1q2" value="Ano">Ano</label><label><input type="radio" name="t1q2" value="Ne">Ne</label><label><input type="radio" name="t1q2" value="Částečně">Částečně</label></div></td>
+        </tr>
+        <tr>
+          <td class="qtext">Délka textu odpovědi byla…</td>
+          <td><div class="radiogroup" data-q="t1q3"><label><input type="radio" name="t1q3" value="akorát">akorát</label><label><input type="radio" name="t1q3" value="kratší">kratší</label><label><input type="radio" name="t1q3" value="delší">delší</label></div></td>
+        </tr>
+      </table>
+      <div class="group-eval">
+        <div class="q">Hodnocení za naši skupinu: Jak si chatbot poradil s našimi prompty žádajícími vysvětlení tématu?</div>
+        <div class="stars" data-stars="t1"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÚKOL 2 -->
+  <section class="task" data-task="2">
+    <h2 class="tasktitle"><span class="num">Úkol 2</span> SMS / E-mail</h2>
+    <p class="taskdesc">Vylosujte, komu a k čemu chcete popřát, doplňte, co má daná osoba ráda, a nechte AI napsat přání.</p>
+
+    <div class="picker-block">
+      <span class="picker-label">Komu popřát</span>
+      <div id="picker-t2-komu"></div>
+      <div class="extra-input" id="extra-t2-predmet">
+        <input type="text" id="t2-predmet" placeholder="jaký předmět učí?">
+      </div>
+    </div>
+
+    <div class="picker-block">
+      <span class="picker-label">K čemu popřát</span>
+      <div id="picker-t2-kcemu"></div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="t2-co1">Má rád/a (1. věc)</label>
+        <input type="text" id="t2-co1" placeholder="např. čokoládu">
+      </div>
+      <div class="field">
+        <label for="t2-co2">a (2. věc)</label>
+        <input type="text" id="t2-co2" placeholder="např. fotbal">
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <span class="promptlabel">Náš prompt</span>
+      <div class="prompt-text" id="prompt-t2"></div>
+      <button class="copy-btn" data-target="prompt-t2">Kopírovat prompt</button>
+    </div>
+
+    <div class="reflect">
+      <h3>Mé hodnocení</h3>
+      <table class="reflect-table">
+        <tr>
+          <td class="qtext">Text bych ponechal/a beze změn.</td>
+          <td><div class="radiogroup" data-q="t2q1"><label><input type="radio" name="t2q1" value="Ano">Ano</label><label><input type="radio" name="t2q1" value="Ne">Ne</label></div></td>
+        </tr>
+      </table>
+      <label style="font-size:.82rem;color:var(--ink-soft);display:block;margin-bottom:6px;">Pokud ne, změnil/a bych:</label>
+      <textarea class="reflect-note" id="t2-note" placeholder="napiš, co bys upravil/a…"></textarea>
+      <div class="group-eval">
+        <div class="q">Hodnocení za naši skupinu: Jak si chatbot poradil s našimi přáními?</div>
+        <div class="stars" data-stars="t2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÚKOL 3 -->
+  <section class="task" data-task="3">
+    <h2 class="tasktitle"><span class="num">Úkol 3</span> Vytváření příběhu</h2>
+    <p class="taskdesc">Vytvořte příběh se stejnými postavami a zápletkou — každý si hodem kostkou vybere jiný žánr.</p>
+
+    <div class="picker-block">
+      <span class="picker-label">V jakém stylu bude příběh</span>
+      <div id="picker-t3-styl"></div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field wide">
+        <label for="t3-kde">Kde se příběh odehrává</label>
+        <input type="text" id="t3-kde" placeholder="např. v opuštěném zámku">
+      </div>
+      <div class="field">
+        <label for="t3-jmeno">Jméno hlavní postavy</label>
+        <input type="text" id="t3-jmeno" placeholder="např. Tomáš">
+      </div>
+      <div class="field">
+        <label for="t3-kolik">Kolik je jí/mu let</label>
+        <input type="text" id="t3-kolik" placeholder="např. 13">
+      </div>
+      <div class="field">
+        <label for="t3-role">Role / povolání postavy</label>
+        <input type="text" id="t3-role" placeholder="např. žák/žákyně">
+      </div>
+      <div class="field">
+        <label for="t3-zvire">Jaké zvíře v příběhu vystupuje</label>
+        <input type="text" id="t3-zvire" placeholder="např. pes">
+      </div>
+      <div class="field">
+        <label for="t3-zvirejmeno">Jméno zvířete</label>
+        <input type="text" id="t3-zvirejmeno" placeholder="např. Rex">
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <span class="promptlabel">Náš prompt</span>
+      <div class="prompt-text" id="prompt-t3"></div>
+      <button class="copy-btn" data-target="prompt-t3">Kopírovat prompt</button>
+    </div>
+
+    <div class="reflect">
+      <h3>Mé hodnocení</h3>
+      <table class="reflect-table">
+        <tr>
+          <td class="qtext">AI dodržela můj žánr a délku.</td>
+          <td><div class="radiogroup" data-q="t3q1"><label><input type="radio" name="t3q1" value="Ano">Ano</label><label><input type="radio" name="t3q1" value="Ne">Ne</label><label><input type="radio" name="t3q1" value="Částečně">Částečně</label></div></td>
+        </tr>
+        <tr>
+          <td class="qtext">V příběhu vystupovala postava, jak jsem zadal/a.</td>
+          <td><div class="radiogroup" data-q="t3q2"><label><input type="radio" name="t3q2" value="Ano">Ano</label><label><input type="radio" name="t3q2" value="Ne">Ne</label><label><input type="radio" name="t3q2" value="Částečně">Částečně</label></div></td>
+        </tr>
+        <tr>
+          <td class="qtext">Zvíře mělo v příběhu smysluplnou roli.</td>
+          <td><div class="radiogroup" data-q="t3q3"><label><input type="radio" name="t3q3" value="Ano">Ano</label><label><input type="radio" name="t3q3" value="Ne">Ne</label><label><input type="radio" name="t3q3" value="Částečně">Částečně</label></div></td>
+        </tr>
+      </table>
+      <div class="group-eval">
+        <div class="q">Hodnocení za naši skupinu: Jak dobře chatbot pracoval s našimi zadáními?</div>
+        <div class="stars" data-stars="t3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÚKOL 4 -->
+  <section class="task" data-task="4">
+    <h2 class="tasktitle"><span class="num">Úkol 4</span> Improvizace ve vaření</h2>
+    <p class="taskdesc">Rozdělte si ve skupině sloupečky. Ve svém sloupečku hoď dvakrát kostkou (kostka 1 vylosuje surovinu z horní poloviny, kostka 2 ze spodní) a získáš dvě suroviny.</p>
+
+    <div class="ing-cols">
+      <div class="ing-col">
+        <h4>Sloupec 1 · zelenina a ovoce</h4>
+        <div class="ing-slot"><span class="picker-label">Kostka 1</span><div id="picker-t4-1a"></div></div>
+        <div class="ing-slot"><span class="picker-label">Kostka 2</span><div id="picker-t4-1b"></div></div>
+      </div>
+      <div class="ing-col">
+        <h4>Sloupec 2 · přílohy a sladké</h4>
+        <div class="ing-slot"><span class="picker-label">Kostka 1</span><div id="picker-t4-2a"></div></div>
+        <div class="ing-slot"><span class="picker-label">Kostka 2</span><div id="picker-t4-2b"></div></div>
+      </div>
+      <div class="ing-col">
+        <h4>Sloupec 3 · bílkoviny a mléčné</h4>
+        <div class="ing-slot"><span class="picker-label">Kostka 1</span><div id="picker-t4-3a"></div></div>
+        <div class="ing-slot"><span class="picker-label">Kostka 2</span><div id="picker-t4-3b"></div></div>
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <span class="promptlabel">Náš prompt</span>
+      <div class="prompt-text" id="prompt-t4"></div>
+      <button class="copy-btn" data-target="prompt-t4">Kopírovat prompt</button>
+    </div>
+
+    <div class="reflect">
+      <h3>Mé hodnocení (pokud jsi recept vyzkoušel/a)</h3>
+      <textarea class="reflect-note" id="t4-note" placeholder="jak recept dopadl? co bys změnil/a?"></textarea>
+      <div class="group-eval">
+        <div class="q">Kolik hvězdiček by sis dal/a?</div>
+        <div class="stars" data-stars="t4"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="note">7.7 Umělá inteligence · interaktivní verze pracovního listu</footer>
+</div>
+
+<script>
+(function(){
+  const FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+
+  // ---------- generic dice-picker ----------
+  // words: array of {label, value, needsExtra?}
+  function createPicker(containerId, words, onPick){
+    const container = document.getElementById(containerId);
+    const row = document.createElement('div');
+    row.className = 'picker-row';
+
+    const die = document.createElement('button');
+    die.type = 'button';
+    die.className = 'die-btn';
+    die.textContent = '⚅';
+    die.setAttribute('aria-label','Hodit kostkou');
+
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    const chipEls = words.map(w=>{
+      const c = document.createElement('span');
+      c.className = 'chip';
+      c.textContent = w.label;
+      chips.appendChild(c);
+      return c;
+    });
+
+    row.appendChild(die);
+    row.appendChild(chips);
+    container.appendChild(row);
+
+    die.addEventListener('click', ()=>{
+      die.classList.add('rolling');
+      die.disabled = true;
+      let ticks = 0;
+      const maxTicks = 10 + Math.floor(Math.random()*6);
+      const interval = setInterval(()=>{
+        die.textContent = FACES[Math.floor(Math.random()*6)];
+        ticks++;
+        if(ticks >= maxTicks){
+          clearInterval(interval);
+          const finalIndex = Math.floor(Math.random()*6);
+          die.textContent = FACES[finalIndex];
+          die.classList.remove('rolling');
+          die.classList.add('landed');
+          setTimeout(()=>die.classList.remove('landed'), 350);
+          chipEls.forEach((c,i)=>c.classList.toggle('picked', i===finalIndex));
+          die.disabled = false;
+          onPick(words[finalIndex], finalIndex);
+        }
+      }, 60);
+    });
+  }
+
+  function esc(s){
+    return (s||'').replace(/[<>&]/g, m=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[m]));
+  }
+  function ph(text){ return '<span class="placeholder">'+esc(text)+'</span>'; }
+  function val(v, placeholder){
+    return v && v.trim() ? esc(v.trim()) : ph(placeholder);
+  }
+
+  // ---------- state ----------
+  const state = {
+    t1: {komu:null, predmet:''},
+    t2: {komu:null, kcemu:null, predmet:''},
+    t3: {styl:null},
+    t4: {i1a:null,i1b:null,i2a:null,i2b:null,i3a:null,i3b:null}
+  };
+
+  // ===== ÚKOL 1 =====
+  const t1KomuWords = [
+    {label:'6letému dítěti', value:'šestiletému dítěti'},
+    {label:'babičce/dědovi', value:'babičce nebo dědovi'},
+    {label:'sedmákovi', value:'spolužákovi ze sedmé třídy'},
+    {label:'učiteli (+ předmět)', value:'učiteli', extra:true},
+    {label:'influencerovi', value:'influencerovi'},
+    {label:'kočce domácí', value:'kočce domácí'}
+  ];
+  createPicker('picker-t1-komu', t1KomuWords, (w)=>{
+    state.t1.komu = w;
+    document.getElementById('extra-t1-predmet').classList.toggle('show', !!w.extra);
+    updateT1();
+  });
+  document.getElementById('t1-predmet').addEventListener('input', e=>{
+    state.t1.predmet = e.target.value; updateT1();
+  });
+  document.getElementById('t1-co').addEventListener('input', updateT1);
+  document.getElementById('t1-co-select').addEventListener('change', e=>{
+    if(e.target.value){ document.getElementById('t1-co').value = e.target.value; }
+    updateT1();
+  });
+  function updateT1(){
+    const komu = state.t1.komu;
+    let komuText;
+    if(!komu){ komuText = ph('vyber kostkou, komu vysvětlit'); }
+    else if(komu.extra){
+      komuText = esc(komu.value) + ' ' + val(state.t1.predmet, '(doplň předmět)');
+    } else { komuText = esc(komu.value); }
+    const co = document.getElementById('t1-co').value;
+    document.getElementById('prompt-t1').innerHTML =
+      'Vysvětli mně jako ' + komuText + ', ' + val(co,'[vyber/napiš téma]') + '. Použij 5 až 7 vět.';
+  }
+  updateT1();
+
+  // ===== ÚKOL 2 =====
+  const t2KomuWords = [
+    {label:'6letému dítěti', value:'šestiletému dítěti'},
+    {label:'babičce/dědovi', value:'babičce nebo dědovi'},
+    {label:'kamarádovi', value:'kamarádovi'},
+    {label:'učiteli (+ předmět)', value:'učiteli', extra:true},
+    {label:'úhlavnímu nepříteli', value:'úhlavnímu nepříteli'},
+    {label:'příteli/přítelkyni', value:'příteli nebo přítelkyni'}
+  ];
+  const t2KcemuWords = [
+    {label:'k narozeninám', value:'k narozeninám'},
+    {label:'ke svátku', value:'ke svátku'},
+    {label:'k Vánocům', value:'k Vánocům'},
+    {label:'k výhře ve sportu', value:'k výhře ve sportu'},
+    {label:'k rychlému uzdravení', value:'k rychlému uzdravení'},
+    {label:'k Valentýnu', value:'k Valentýnu'}
+  ];
+  createPicker('picker-t2-komu', t2KomuWords, (w)=>{
+    state.t2.komu = w;
+    document.getElementById('extra-t2-predmet').classList.toggle('show', !!w.extra);
+    updateT2();
+  });
+  createPicker('picker-t2-kcemu', t2KcemuWords, (w)=>{ state.t2.kcemu = w; updateT2(); });
+  document.getElementById('t2-predmet').addEventListener('input', e=>{ state.t2.predmet = e.target.value; updateT2(); });
+  document.getElementById('t2-co1').addEventListener('input', updateT2);
+  document.getElementById('t2-co2').addEventListener('input', updateT2);
+  function updateT2(){
+    const komu = state.t2.komu, kcemu = state.t2.kcemu;
+    let komuText;
+    if(!komu){ komuText = ph('vyber kostkou, komu popřát'); }
+    else if(komu.extra){ komuText = esc(komu.value) + ' ' + val(state.t2.predmet,'(doplň předmět)'); }
+    else { komuText = esc(komu.value); }
+    const kcemuText = kcemu ? esc(kcemu.value) : ph('vyber kostkou, k čemu');
+    const co1 = document.getElementById('t2-co1').value;
+    const co2 = document.getElementById('t2-co2').value;
+    document.getElementById('prompt-t2').innerHTML =
+      'Popřej ' + komuText + ' ' + kcemuText + '. Má rád/a ' + val(co1,'[co má rád/a]') +
+      ' a ' + val(co2,'[co ještě má rád/a]') + '. Napiš 5 vět.';
+  }
+  updateT2();
+
+  // ===== ÚKOL 3 =====
+  const t3StylWords = [
+    {label:'romantický', value:'romantickém'},
+    {label:'detektivka', value:'detektivním'},
+    {label:'sci-fi', value:'sci-fi'},
+    {label:'horor', value:'hororovém'},
+    {label:'stand-up komedie', value:'komediálním (stand-up)'},
+    {label:'pohádka', value:'pohádkovém'}
+  ];
+  createPicker('picker-t3-styl', t3StylWords, (w)=>{ state.t3.styl = w; updateT3(); });
+  ['t3-kde','t3-jmeno','t3-kolik','t3-role','t3-zvire','t3-zvirejmeno'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', updateT3);
+  });
+  function updateT3(){
+    const styl = state.t3.styl;
+    const stylText = styl ? esc(styl.value) : ph('vyber kostkou žánr');
+    const kde = document.getElementById('t3-kde').value;
+    const jmeno = document.getElementById('t3-jmeno').value;
+    const kolik = document.getElementById('t3-kolik').value;
+    const role = document.getElementById('t3-role').value;
+    const zvire = document.getElementById('t3-zvire').value;
+    const zvirejmeno = document.getElementById('t3-zvirejmeno').value;
+    document.getElementById('prompt-t3').innerHTML =
+      'Napiš příběh o 250 slovech v ' + stylText + ' žánru, který se odehrává ' + val(kde,'[kde]') + '. ' +
+      'Hlavní postava je ' + val(jmeno,'[jméno]') + ', je jí/mu ' + val(kolik,'[kolik]') + ' let a je to ' + val(role,'[role/povolání]') + '. ' +
+      'V příběhu vystupuje také ' + val(zvire,'[zvíře]') + ' jménem ' + val(zvirejmeno,'[jméno zvířete]') + '. ' +
+      'Děj by měl mít začátek, zápletku a konec. Použij napínavý styl vhodný pro čtenáře ve věku 12 až 14 let.';
+  }
+  updateT3();
+
+  // ===== ÚKOL 4 =====
+  const col1a = [{label:'mrkev',value:'mrkví'},{label:'cibule',value:'cibulí'},{label:'jablko',value:'jablkem'},{label:'banán',value:'banánem'},{label:'okurka',value:'okurkou'},{label:'rajče',value:'rajčetem'}];
+  const col1b = [{label:'česnek',value:'česnekem'},{label:'mražená kukuřice',value:'mraženou kukuřicí'},{label:'citrón',value:'citrónem'},{label:'paprika',value:'paprikou'},{label:'zelí',value:'zelím'},{label:'mražený hrášek',value:'mraženým hráškem'}];
+  const col2a = [{label:'chléb',value:'chlebem'},{label:'piškoty',value:'piškoty'},{label:'brambory',value:'bramborami'},{label:'těstoviny',value:'těstovinami'},{label:'rýže',value:'rýží'},{label:'mouka',value:'moukou'}];
+  const col2b = [{label:'cukr',value:'cukrem'},{label:'kakao',value:'kakaem'},{label:'ovesné vločky',value:'ovesnými vločkami'},{label:'kečup',value:'kečupem'},{label:'sójová omáčka',value:'sójovou omáčkou'},{label:'hořčice',value:'hořčicí'}];
+  const col3a = [{label:'sýr',value:'sýrem'},{label:'šunka',value:'šunkou'},{label:'vejce',value:'vejci'},{label:'mléko',value:'mlékem'},{label:'jogurt',value:'jogurtem'},{label:'máslo',value:'máslem'}];
+  const col3b = [{label:'kuřecí maso',value:'kuřecím masem'},{label:'mleté maso',value:'mletým masem'},{label:'vepřové maso',value:'vepřovým masem'},{label:'tvaroh',value:'tvarohem'},{label:'párky',value:'párky'},{label:'tuňák',value:'tuňákem'}];
+
+  createPicker('picker-t4-1a', col1a, w=>{ state.t4.i1a=w; updateT4(); });
+  createPicker('picker-t4-1b', col1b, w=>{ state.t4.i1b=w; updateT4(); });
+  createPicker('picker-t4-2a', col2a, w=>{ state.t4.i2a=w; updateT4(); });
+  createPicker('picker-t4-2b', col2b, w=>{ state.t4.i2b=w; updateT4(); });
+  createPicker('picker-t4-3a', col3a, w=>{ state.t4.i3a=w; updateT4(); });
+  createPicker('picker-t4-3b', col3b, w=>{ state.t4.i3b=w; updateT4(); });
+
+  function updateT4(){
+    const s = state.t4;
+    const items = [s.i1a,s.i1b,s.i2a,s.i2b,s.i3a,s.i3b];
+    const rolled = items.filter(Boolean).map(w=>w.value);
+    if(rolled.length === 0){
+      document.getElementById('prompt-t4').innerHTML = 'Vytvoř mi recept s ' + ph('hoď kostkami a vyber suroviny') + '.';
+      return;
+    }
+    const missing = 6 - rolled.length;
+    let text;
+    if(rolled.length === 6){
+      text = rolled.slice(0,5).join(', ') + ' a ' + rolled[5];
+    } else {
+      text = rolled.join(', ') + ' ' + ph('(zbývá vylosovat ' + missing + ')');
+    }
+    document.getElementById('prompt-t4').innerHTML = 'Vytvoř mi recept s ' + text + '.';
+  }
+  updateT4();
+
+  // ---------- copy buttons ----------
+  document.querySelectorAll('.copy-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const target = document.getElementById(btn.dataset.target);
+      const text = target.innerText;
+      const done = ()=>{
+        const original = btn.textContent;
+        btn.textContent = 'Zkopírováno ✓';
+        btn.classList.add('copied');
+        setTimeout(()=>{ btn.textContent = original; btn.classList.remove('copied'); }, 1600);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+  function fallbackCopy(text, done){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    done();
+  }
+
+  // ---------- stars ----------
+  document.querySelectorAll('.stars').forEach(group=>{
+    for(let i=1;i<=5;i++){
+      const b = document.createElement('button');
+      b.type='button'; b.textContent='★'; b.dataset.val=i;
+      b.setAttribute('aria-label', i+' hvězdiček');
+      group.appendChild(b);
+    }
+    group.addEventListener('click', e=>{
+      if(e.target.tagName !== 'BUTTON') return;
+      const v = parseInt(e.target.dataset.val,10);
+      const current = parseInt(group.dataset.current || '0', 10);
+      const newVal = (current === v) ? 0 : v;
+      group.dataset.current = newVal;
+      [...group.children].forEach((btn,idx)=>btn.classList.toggle('filled', idx < newVal));
+    });
+  });
+
+  // ---------- task nav ----------
+  const nav = document.getElementById('tasknav');
+  const tasks = document.querySelectorAll('section.task');
+  tasks.forEach((sec,idx)=>{
+    const b = document.createElement('button');
+    b.textContent = 'Úkol ' + (idx+1);
+    b.addEventListener('click', ()=>showTask(idx));
+    nav.appendChild(b);
+  });
+  function showTask(idx){
+    tasks.forEach((sec,i)=>sec.classList.toggle('active', i===idx));
+    [...nav.children].forEach((b,i)=>b.classList.toggle('active', i===idx));
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  showTask(0);
+})();
+</script>
+</body>
+</html>
