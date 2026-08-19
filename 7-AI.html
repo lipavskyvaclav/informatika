@@ -282,6 +282,54 @@
   .copy-btn:hover{background:#E3AE58;}
   .copy-btn.copied{background:var(--accent);color:#fff;}
 
+  .ai-response-block{
+    margin-top:16px;
+  }
+  .ai-response-block label{
+    display:block;
+    font-size:.82rem;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:6px;
+  }
+  textarea.ai-response{
+    width:100%;
+    min-height:110px;
+    font-family:var(--font-body);
+    font-size:.87rem;
+    padding:10px 12px;
+    border-radius:6px;
+    border:1.5px solid var(--paper-line);
+    background:var(--card);
+    resize:vertical;
+  }
+  textarea.ai-response:focus{outline:2px solid var(--gold);outline-offset:1px;}
+
+  .slider-block{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:12px 0;
+    flex-wrap:wrap;
+  }
+  .slider-block label{
+    font-size:.87rem;
+    color:var(--ink);
+    flex:1 1 220px;
+  }
+  .slider-block input[type=range]{
+    flex:2 1 160px;
+    accent-color:var(--accent);
+  }
+  .slider-block .slider-value{
+    font-family:var(--font-mono);
+    font-size:.85rem;
+    font-weight:700;
+    color:var(--accent-dark);
+    min-width:42px;
+    text-align:right;
+  }
+
   .reflect{
     margin-top:26px;
     border-top:1.5px dashed var(--paper-line);
@@ -382,6 +430,65 @@
   .ing-slot .chips{gap:4px;}
   .ing-slot .chip{font-size:.72rem;padding:3px 7px;}
 
+  .student-field{
+    margin-top:16px;
+  }
+  .student-field label{
+    display:block;
+    font-size:.78rem;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+  }
+  .student-field input{
+    font-family:var(--font-body);
+    font-size:.92rem;
+    padding:8px 12px;
+    border-radius:5px;
+    border:1.5px solid var(--paper-line);
+    min-width:240px;
+    background:var(--card);
+  }
+  .student-field input:focus{outline:2px solid var(--gold);outline-offset:1px;}
+
+  section.export-section{
+    margin-top:34px;
+    border-top:2px solid var(--gold);
+    padding-top:22px;
+    text-align:center;
+  }
+  section.export-section h2{
+    font-family:var(--font-display);
+    font-size:1.25rem;
+    margin:0 0 8px;
+    color:var(--accent-dark);
+  }
+  section.export-section p{
+    color:var(--ink-soft);
+    font-size:.88rem;
+    max-width:52ch;
+    margin:0 auto 16px;
+  }
+  .export-btn{
+    font-family:var(--font-body);
+    font-size:.95rem;
+    font-weight:700;
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    padding:12px 26px;
+    border-radius:24px;
+    cursor:pointer;
+    box-shadow:0 3px 0 var(--accent-dark);
+  }
+  .export-btn:hover{background:var(--accent-dark);}
+  .export-btn:active{transform:translateY(2px);box-shadow:none;}
+  .export-status{
+    margin-top:10px;
+    font-size:.82rem;
+    color:var(--accent-dark);
+    min-height:1.2em;
+  }
+
   footer.note{
     margin-top:30px;
     font-size:.76rem;
@@ -402,7 +509,11 @@
   <header class="title">
     <div class="eyebrow"><span class="dice-hero">⚄</span> Pracovní list · práce s chatbotem</div>
     <h1>Umělá inteligence</h1>
-    <p class="intro">Místo házení kostkou klikni na kostku u každé kategorie — vylosuje se jedno ze šesti slovíček. Doplň volná políčka, prompt se skládá automaticky dole. Zkopíruj ho a vlož do chatbota. Odpovědi pak spolu ve skupině zhodnoťte.</p>
+    <p class="intro">Místo házení kostkou klikni na kostku u každé kategorie — vylosuje se jedno ze šesti slovíček. Doplň volná políčka, prompt se skládá automaticky dole. Zkopíruj ho a vlož do chatbota, vygenerovanou odpověď vlož zpátky do pole pod promptem a zhodnoť ji.</p>
+    <div class="student-field">
+      <label for="student-name">Jméno a příjmení</label>
+      <input type="text" id="student-name" placeholder="napiš své jméno">
+    </div>
   </header>
 
   <nav class="tasknav" id="tasknav"></nav>
@@ -448,6 +559,11 @@
       <span class="promptlabel">Náš prompt</span>
       <div class="prompt-text" id="prompt-t1"></div>
       <button class="copy-btn" data-target="prompt-t1">Kopírovat prompt</button>
+    </div>
+
+    <div class="ai-response-block">
+      <label for="ai-t1">Vlož sem odpověď, kterou vygeneroval chatbot</label>
+      <textarea class="ai-response" id="ai-t1" placeholder="sem vlož text, který ti chatbot vygeneroval…"></textarea>
     </div>
 
     <div class="reflect">
@@ -506,6 +622,11 @@
       <span class="promptlabel">Náš prompt</span>
       <div class="prompt-text" id="prompt-t2"></div>
       <button class="copy-btn" data-target="prompt-t2">Kopírovat prompt</button>
+    </div>
+
+    <div class="ai-response-block">
+      <label for="ai-t2">Vlož sem text, který vygeneroval chatbot</label>
+      <textarea class="ai-response" id="ai-t2" placeholder="sem vlož vygenerované přání…"></textarea>
     </div>
 
     <div class="reflect">
@@ -568,6 +689,11 @@
       <button class="copy-btn" data-target="prompt-t3">Kopírovat prompt</button>
     </div>
 
+    <div class="ai-response-block">
+      <label for="ai-t3">Vlož sem příběh, který vygeneroval chatbot</label>
+      <textarea class="ai-response" id="ai-t3" placeholder="sem vlož vygenerovaný příběh…"></textarea>
+    </div>
+
     <div class="reflect">
       <h3>Mé hodnocení</h3>
       <table class="reflect-table">
@@ -620,14 +746,36 @@
       <button class="copy-btn" data-target="prompt-t4">Kopírovat prompt</button>
     </div>
 
-    <div class="reflect">
-      <h3>Mé hodnocení (pokud jsi recept vyzkoušel/a)</h3>
-      <textarea class="reflect-note" id="t4-note" placeholder="jak recept dopadl? co bys změnil/a?"></textarea>
-      <div class="group-eval">
-        <div class="q">Kolik hvězdiček by sis dal/a?</div>
-        <div class="stars" data-stars="t4"></div>
-      </div>
+    <div class="ai-response-block">
+      <label for="ai-t4">Vlož sem recept, který vygeneroval chatbot</label>
+      <textarea class="ai-response" id="ai-t4" placeholder="sem vlož vygenerovaný recept…"></textarea>
     </div>
+
+    <div class="reflect">
+      <h3>Mé hodnocení</h3>
+      <div class="group-eval">
+        <div class="q">Jak zajímavý ti recept přijde?</div>
+        <div class="stars" data-stars="t4-zajimavost"></div>
+      </div>
+      <div class="group-eval">
+        <div class="q">Jak jedlý (chutný) si myslíš, že by recept byl?</div>
+        <div class="stars" data-stars="t4-jedlost"></div>
+      </div>
+      <div class="slider-block">
+        <label for="t4-percent">Na kolik procent by sis ho uvařil/a doma?</label>
+        <input type="range" id="t4-percent" min="0" max="100" step="5" value="50">
+        <span class="slider-value" id="t4-percent-value">50 %</span>
+      </div>
+      <label style="font-size:.82rem;color:var(--ink-soft);display:block;margin-bottom:6px;">Co tě na receptu zaujalo, nebo co bys změnil/a?</label>
+      <textarea class="reflect-note" id="t4-note" placeholder="napiš svůj komentář…"></textarea>
+    </div>
+  </section>
+
+  <section class="export-section">
+    <h2>Odevzdání</h2>
+    <p>Až vyplníš všechny čtyři úkoly, vygeneruj soubor s výsledky a odevzdej ho učiteli (pošli, nebo nahraj podle pokynů).</p>
+    <button class="export-btn" id="export-btn">Vygenerovat soubor s mými výsledky</button>
+    <div class="export-status" id="export-status"></div>
   </section>
 
   <footer class="note">7.7 Umělá inteligence · interaktivní verze pracovního listu</footer>
@@ -710,7 +858,7 @@
     {label:'sedmákovi', value:'spolužákovi ze sedmé třídy'},
     {label:'učiteli (+ předmět)', value:'učiteli', extra:true},
     {label:'influencerovi', value:'influencerovi'},
-    {label:'kočce domácí', value:'kočce domácí'}
+    {label:'domácí kočce', value:'domácí kočce'}
   ];
   createPicker('picker-t1-komu', t1KomuWords, (w)=>{
     state.t1.komu = w;
@@ -734,7 +882,7 @@
     } else { komuText = esc(komu.value); }
     const co = document.getElementById('t1-co').value;
     document.getElementById('prompt-t1').innerHTML =
-      'Vysvětli mně jako ' + komuText + ', ' + val(co,'[vyber/napiš téma]') + '. Použij 5 až 7 vět.';
+      'Vysvětli mi jako ' + komuText + ', ' + val(co,'[vyber/napiš téma]') + '. Použij 5 až 7 vět.';
   }
   updateT1();
 
@@ -886,6 +1034,113 @@
       group.dataset.current = newVal;
       [...group.children].forEach((btn,idx)=>btn.classList.toggle('filled', idx < newVal));
     });
+  });
+
+  // ---------- task 4 slider ----------
+  const t4range = document.getElementById('t4-percent');
+  const t4rangeValue = document.getElementById('t4-percent-value');
+  t4range.addEventListener('input', ()=>{ t4rangeValue.textContent = t4range.value + ' %'; });
+
+  // ---------- export report ----------
+  function getRadio(name){
+    const r = document.querySelector('input[name="'+name+'"]:checked');
+    return r ? r.value : 'nevyplněno';
+  }
+  function getStars(key){
+    const g = document.querySelector('.stars[data-stars="'+key+'"]');
+    const v = g ? parseInt(g.dataset.current || '0', 10) : 0;
+    return v > 0 ? '★'.repeat(v) + '☆'.repeat(5-v) + ' (' + v + '/5)' : 'nehodnoceno';
+  }
+  function getVal(id, fallback){
+    const el = document.getElementById(id);
+    const v = el ? el.value.trim() : '';
+    return v ? v : (fallback || 'nevyplněno');
+  }
+  function escHtml(s){
+    return (s||'').replace(/[<>&]/g, m=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[m]));
+  }
+  function block(label, value){
+    return '<div class="r-item"><div class="r-label">'+escHtml(label)+'</div><div class="r-value">'+escHtml(value)+'</div></div>';
+  }
+  function aiBlock(label, id){
+    const v = document.getElementById(id).value.trim();
+    return '<div class="r-item"><div class="r-label">'+escHtml(label)+'</div><div class="r-ai">'+
+      (v ? escHtml(v) : '<em>žák/žákyně sem nevložil/a žádný text</em>') + '</div></div>';
+  }
+
+  function buildReport(){
+    const name = getVal('student-name', 'Neuvedeno');
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('cs-CZ') + ' ' + now.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
+
+    const t1 = ''
+      + block('Prompt', document.getElementById('prompt-t1').innerText)
+      + aiBlock('Odpověď chatbota', 'ai-t1')
+      + block('V odpovědi bylo vysvětleno téma', getRadio('t1q1'))
+      + block('Odpověď byla pro cílovou osobu srozumitelná', getRadio('t1q2'))
+      + block('Délka textu odpovědi byla', getRadio('t1q3'))
+      + block('Hodnocení skupiny (vysvětlení tématu)', getStars('t1'));
+
+    const t2 = ''
+      + block('Prompt', document.getElementById('prompt-t2').innerText)
+      + aiBlock('Odpověď chatbota', 'ai-t2')
+      + block('Text bych ponechal/a beze změn', getRadio('t2q1'))
+      + block('Pokud ne, změnil/a bych', getVal('t2-note','—'))
+      + block('Hodnocení skupiny (přání)', getStars('t2'));
+
+    const t3 = ''
+      + block('Prompt', document.getElementById('prompt-t3').innerText)
+      + aiBlock('Vygenerovaný příběh', 'ai-t3')
+      + block('AI dodržela žánr a délku', getRadio('t3q1'))
+      + block('Postava odpovídala zadání', getRadio('t3q2'))
+      + block('Zvíře mělo smysluplnou roli', getRadio('t3q3'))
+      + block('Hodnocení skupiny (příběh)', getStars('t3'));
+
+    const t4 = ''
+      + block('Prompt', document.getElementById('prompt-t4').innerText)
+      + aiBlock('Vygenerovaný recept', 'ai-t4')
+      + block('Jak zajímavý recept přijde', getStars('t4-zajimavost'))
+      + block('Jak jedlý (chutný) by recept byl', getStars('t4-jedlost'))
+      + block('Na kolik procent by si ho uvařil/a doma', t4range.value + ' %')
+      + block('Komentář', getVal('t4-note','—'));
+
+    return '<!DOCTYPE html><html lang="cs"><head><meta charset="UTF-8">'
+      + '<title>Výsledky — ' + escHtml(name) + ' — 7.7 Umělá inteligence</title>'
+      + '<style>'
+      + 'body{font-family:Georgia,\'Times New Roman\',serif;background:#F3F1EA;color:#22303F;margin:0;padding:32px 16px;}'
+      + '.wrap{max-width:800px;margin:0 auto;background:#fff;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.12);padding:32px 36px;}'
+      + 'h1{font-size:1.6rem;margin:0 0 4px;}'
+      + '.meta{font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-size:.85rem;color:#5B6B7A;margin-bottom:28px;}'
+      + 'h2{font-family:-apple-system,Segoe UI,Roboto,sans-serif;font-size:1.05rem;color:#1F5136;border-bottom:2px solid #D69A3E;padding-bottom:6px;margin:32px 0 14px;}'
+      + '.r-item{margin-bottom:12px;font-family:-apple-system,Segoe UI,Roboto,sans-serif;}'
+      + '.r-label{font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:#8296A6;margin-bottom:3px;}'
+      + '.r-value{font-size:.92rem;color:#22303F;white-space:pre-wrap;}'
+      + '.r-ai{font-size:.9rem;color:#22303F;white-space:pre-wrap;background:#F7F4EC;border:1px solid #E3DCC8;border-radius:6px;padding:10px 12px;}'
+      + '</style></head><body><div class="wrap">'
+      + '<h1>Výsledky — 7.7 Umělá inteligence</h1>'
+      + '<div class="meta">Žák/žákyně: <strong>' + escHtml(name) + '</strong> &nbsp;·&nbsp; Vygenerováno: ' + dateStr + '</div>'
+      + '<h2>Úkol 1 · Vysvětlení tématu</h2>' + t1
+      + '<h2>Úkol 2 · SMS / E-mail</h2>' + t2
+      + '<h2>Úkol 3 · Vytváření příběhu</h2>' + t3
+      + '<h2>Úkol 4 · Improvizace ve vaření</h2>' + t4
+      + '</div></body></html>';
+  }
+
+  document.getElementById('export-btn').addEventListener('click', ()=>{
+    const html = buildReport();
+    const name = getVal('student-name','vysledky').toLowerCase()
+      .replace(/[^a-z0-9áčďéěíňóřšťúůýž\s-]/gi,'')
+      .trim().replace(/\s+/g,'-');
+    const filename = 'vysledky_' + (name || 'zak') + '_7-7.html';
+    const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    const status = document.getElementById('export-status');
+    status.textContent = 'Soubor "' + filename + '" byl stažen.';
+    setTimeout(()=>{ status.textContent=''; }, 5000);
   });
 
   // ---------- task nav ----------
