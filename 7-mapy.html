@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapový kvíz – Ano, nebo ne?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #a1c4fd 100%);
+    --card-bg: rgba(255, 255, 255, 0.88);
+    --text-color: #2d3748;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 16px 60px;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    font-family: "Quicksand", sans-serif;
+    color: var(--text-color);
+  }
+  h1 {
+    text-align: center;
+    font-family: "Fredoka", sans-serif;
+    font-size: 2.2em;
+    color: #2b2d42;
+    margin-bottom: 6px;
+    text-shadow: 2px 2px 0px rgba(255,255,255,0.8);
+  }
+  p.subtitle {
+    text-align: center;
+    color: #4a5568;
+    margin-top: 0;
+    margin-bottom: 28px;
+    font-size: 1.05em;
+    font-weight: 600;
+  }
+  .quiz {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .icon {
+    flex: 0 0 68px;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border: 3px solid #fff;
+    transform: rotate(-3deg);
+    transition: transform 0.2s ease;
+  }
+  .item:nth-child(even) .icon {
+    transform: rotate(3deg);
+  }
+  .item:hover .icon {
+    transform: scale(1.08) rotate(0deg);
+  }
+  .content { flex: 1; min-width: 0; }
+  .question-box {
+    position: relative;
+    padding: 16px 48px 16px 20px;
+    border-radius: 16px;
+    font-size: 1.1em;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    user-select: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    transition: all 0.2s ease;
+    border: 2px solid rgba(255,255,255,0.4);
+  }
+  .question-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+  }
+  .question-box::after {
+    content: "👆";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.3em;
+    opacity: 0.9;
+  }
+  .question-box.opened::after { content: "✓"; opacity: 0.9; font-weight: bold; }
+
+  .answer-wrap {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .answer-wrap.show { max-height: 250px; }
+
+  .guess-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .guess-btn {
+    flex: 1;
+    padding: 10px 0;
+    border-radius: 12px;
+    border: none;
+    background: #ffffff;
+    color: #2b2d42;
+    font-family: "Fredoka", sans-serif;
+    font-weight: 700;
+    font-size: 1.05em;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    transition: all 0.2s ease;
+  }
+  .guess-btn:hover {
+    background: #f8fafc;
+    transform: translateY(-2px);
+  }
+  .guess-btn.correct {
+    background: #2ee684 !important;
+    color: #044b25 !important;
+    box-shadow: 0 0 12px rgba(46, 230, 132, 0.6);
+  }
+  .guess-btn.wrong {
+    background: #ff5252 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px rgba(255, 82, 82, 0.6);
+  }
+  .guess-btn:disabled { cursor: default; transform: none; }
+
+  .answer-box {
+    margin-top: 10px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 1.05em;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .explain {
+    margin-top: 6px;
+    font-weight: 600;
+    font-size: 0.95em;
+    color: rgba(255,255,255,0.96);
+    line-height: 1.45;
+  }
+
+  .score-bar {
+    max-width: 680px;
+    margin: 0 auto 28px;
+    text-align: center;
+    font-family: "Fredoka", sans-serif;
+    font-size: 1.25em;
+    color: #2b2d42;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    padding: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    border: 2px solid #fff;
+  }
+  .reset-btn {
+    display: block;
+    margin: 30px auto 0;
+    padding: 12px 28px;
+    border-radius: 16px;
+    border: none;
+    background: #ff5e7e;
+    color: #fff;
+    font-family: "Fredoka", sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 1.1em;
+    box-shadow: 0 4px 12px rgba(255, 94, 126, 0.4);
+    transition: all 0.2s ease;
+  }
+  .reset-btn:hover {
+    background: #ff3b62;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 94, 126, 0.5);
+  }
+</style>
+</head>
+<body>
+
+<h1>🗺️ Ano, nebo ne? Zjisti to na mapě!</h1>
+<p class="subtitle">Bez umělé inteligence – jen s pomocí Mapy.com, Google Maps nebo jiné mapy. Nejdřív tipni, pak si otázku otevři a ověř si to!</p>
+
+<div class="score-bar">🌟 Skóre: <span id="score">0</span> / <span id="total">8</span> 🌟</div>
+
+<div class="quiz" id="quiz"></div>
+
+<button class="reset-btn" onclick="resetQuiz()">🔄 Začít znovu</button>
+
+<script>
+const questions = [
+  {
+    icon: "✈️",
+    color: "#10b981",
+    question: "Je v areálu pražského letiště hotel?",
+    answer: "ano",
+    explain: "Ano! Přímo v areálu Letiště Václava Havla Praha stojí hotely (např. Holiday Inn nebo Courtyard by Marriott), jen pár kroků od terminálů."
+  },
+  {
+    icon: "🧭",
+    color: "#f59e0b",
+    question: "Leží město Český Brod na západ od Prahy?",
+    answer: "ne",
+    explain: "Ne! Český Brod leží asi 30 km východně od Prahy, směrem na Kolín."
+  },
+  {
+    icon: "🌍",
+    color: "#8b5cf6",
+    question: "Můžeme jet do Etiopie k moři?",
+    answer: "ne",
+    explain: "Ne! Etiopie je vnitrozemský stát bez přístupu k moři. K pobřeží mají blíž sousední Eritrea, Džibutsko nebo Somálsko."
+  },
+  {
+    icon: "🌊",
+    color: "#06b6d4",
+    question: "Protéká řeka Vltava Českými Budějovicemi?",
+    answer: "ano",
+    explain: "Ano! Vltava protéká přímo Českými Budějovicemi, kde se do ní navíc vlévá řeka Malše."
+  },
+  {
+    icon: "🏝️",
+    color: "#ec4899",
+    question: "Je Surinam ostrov?",
+    answer: "ne",
+    explain: "Ne! Surinam je stát v Jižní Americe a leží pevně na pevnině mezi Guyanou, Francouzskou Guayanou a Brazílií."
+  },
+  {
+    icon: "🛣️",
+    color: "#ef4444",
+    question: "Existuje přímá silniční hranice mezi Norskem a Ruskem?",
+    answer: "ano",
+    explain: "Ano! Norsko na svém úplném severu sousedí s Ruskem a vede tudřív přímo silniční hraniční přechod Storskog / Borisoglebsk."
+  },
+  {
+    icon: "🏔️",
+    color: "#3b82f6",
+    question: "Leží vrchol Mont Blanc na hranicích Francie a Itálie?",
+    answer: "ano",
+    explain: "Ano! Nejvyšší hora Alp Mont Blanc leží přímo na hranici mezi Francií a Itálií."
+  },
+  {
+    icon: "🏙️",
+    color: "#14b8a6",
+    question: "Leží město Bilbao na jihu Španělska?",
+    answer: "ne",
+    explain: "Ne! Bilbao leží naopak na severu Španělska u Baskického zálivu v Baskicku."
+  }
+];
+
+let score = 0;
+let answered = new Array(questions.length).fill(false);
+
+function render() {
+  const quiz = document.getElementById("quiz");
+  quiz.innerHTML = "";
+  questions.forEach((q, i) => {
+    const item = document.createElement("div");
+    item.className = "item";
+    item.innerHTML = `
+      <div class="icon" style="background:${q.color}">${q.icon}</div>
+      <div class="content">
+        <div class="question-box" id="qbox-${i}" style="background:${q.color}" onclick="toggle(${i})">
+          ${q.question}
+        </div>
+        <div class="answer-wrap" id="wrap-${i}">
+          <div class="guess-row">
+            <button class="guess-btn" id="guess-ano-${i}" onclick="event.stopPropagation(); guess(${i}, 'ano')">Ano 👍</button>
+            <button class="guess-btn" id="guess-ne-${i}" onclick="event.stopPropagation(); guess(${i}, 'ne')">Ne 👎</button>
+          </div>
+          <div class="answer-box" id="answer-${i}" style="background:${q.color}; display:none;">
+            Správně: ${q.answer === "ano" ? "Ano" : "Ne"}
+            <div class="explain">${q.explain}</div>
+          </div>
+        </div>
+      </div>
+    `;
+    quiz.appendChild(item);
+  });
+}
+
+function toggle(i) {
+  const wrap = document.getElementById(`wrap-${i}`);
+  const box = document.getElementById(`qbox-${i}`);
+  wrap.classList.toggle("show");
+  if (wrap.classList.contains("show")) box.classList.add("opened");
+}
+
+function guess(i, choice) {
+  if (answered[i]) return;
+  answered[i] = true;
+  const correct = questions[i].answer;
+  const btnAno = document.getElementById(`guess-ano-${i}`);
+  const btnNe = document.getElementById(`guess-ne-${i}`);
+  btnAno.disabled = true;
+  btnNe.disabled = true;
+
+  if (choice === correct) {
+    (choice === "ano" ? btnAno : btnNe).classList.add("correct");
+    score++;
+  } else {
+    (choice === "ano" ? btnAno : btnNe).classList.add("wrong");
+    (correct === "ano" ? btnAno : btnNe).classList.add("correct");
+  }
+  document.getElementById("score").textContent = score;
+
+  const wrap = document.getElementById(`wrap-${i}`);
+  const box = document.getElementById(`qbox-${i}`);
+  document.getElementById(`answer-${i}`).style.display = "block";
+  wrap.classList.add("show");
+  box.classList.add("opened");
+}
+
+function resetQuiz() {
+  score = 0;
+  answered = new Array(questions.length).fill(false);
+  document.getElementById("score").textContent = 0;
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
+```eof
