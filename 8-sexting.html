@@ -96,6 +96,23 @@
   /* Konec */
   .end-screen { text-align: center; padding: 20px 0; }
   .score-circle { width: 120px; height: 120px; border-radius: 50%; background: var(--success); color: white; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; margin: 0 auto 20px; }
+
+  /* Box s pomocí */
+  .help-box {
+    margin-top: 25px; padding: 20px; background: #f1faee; border-radius: 12px;
+    border-left: 5px solid var(--success); text-align: left;
+  }
+  .help-box h3 { margin: 0 0 10px 0; font-size: 17px; color: var(--primary); }
+  .help-box p { margin: 0 0 12px 0; font-size: 14px; color: var(--text); }
+  .help-links { display: flex; flex-direction: column; gap: 10px; }
+  .help-link {
+    display: block; padding: 12px 15px; background: white; border-radius: 8px;
+    border: 1px solid #dce4dc; text-decoration: none; color: var(--primary);
+    font-size: 14px; transition: background 0.2s;
+  }
+  .help-link:hover { background: #e8f5e9; }
+  .help-link strong { display: block; font-size: 15px; margin-bottom: 2px; }
+  .help-link span { color: var(--text-light); font-size: 13px; }
 </style>
 </head>
 <body>
@@ -159,7 +176,27 @@
     <h2>Vyšetřování ukončeno!</h2>
     <div class="score-circle" id="final-score">0/8</div>
     <p>Pamatuj si: V online světě platí stejné zákony jako na ulici. Ztráta kontroly nad fotkou trvá vteřinu, ale napravit to může trvat roky.</p>
-    <button class="btn-main" onclick="location.reload()">Zkusit znovu znova</button>
+
+    <div class="help-box">
+      <h3>🆘 Co dělat, když se něco stane?</h3>
+      <p>Nikdy v tom nejsi sám/sama a není to tvoje ostuda. Tady ti pomohou zdarma a anonymně:</p>
+      <div class="help-links">
+        <a href="tel:116111" class="help-link">
+          <strong>📞 Linka bezpečí: 116 111</strong>
+          <span>Zdarma, nonstop, anonymně (funguje i chat na linkabezpeci.cz)</span>
+        </a>
+        <a href="https://www.napisnam.cz" target="_blank" rel="noopener noreferrer" class="help-link">
+          <strong>💬 Online poradna E-Bezpečí</strong>
+          <span>Bezplatná pomoc při kyberšikaně, vydírání a sextingu</span>
+        </a>
+        <a href="https://takeitdown.ncmec.org/cs/" target="_blank" rel="noopener noreferrer" class="help-link">
+          <strong>🛡️ Take It Down (NCMEC)</strong>
+          <span>Nástroj, který pomůže zablokovat šíření tvé intimní fotky na velkých sítích</span>
+        </a>
+      </div>
+    </div>
+
+    <button class="btn-main" onclick="location.reload()">Zkusit znovu</button>
   </div>
 </div>
 
@@ -173,7 +210,7 @@ const scenarios = [
   {
     text: "Patnáctiletá Nela pošle svému klukovi, se kterým už rok chodí, na Snapchat fotku ve spodním prádle. Udělala to sama od sebe a nenutil ji k tomu.",
     correct: "cat2",
-    explanation: "Vyfotit vlastní tělo a dobrovolně to někomu poslat není trestný čin. Problém je, že Nela právě navždy ztratila nad fotkou kontrolu. Jakmile se s klukem rozejdou nebo jemu někdo ukradne mobil, tahle „legální“ fotka zničí Nele pověst."
+    explanation: "Fotka ve spodním prádle ještě není pornografie, takže zákon přímo neporušuješ. (Pozor ale – u úplně nahé fotky nezletilého už by technicky šlo o výrobu a šíření dětské pornografie, i kdybys ji vyfotil/a sám/sama!). Hlavní problém je, že Nela právě navždy ztratila nad fotkou kontrolu. Jakmile se s klukem rozejdou nebo jemu někdo ukradne mobil, tahle fotka jí může zničit pověst."
   },
   {
     text: "Tobiáš píše postupně několika holkám ze třídy do zpráv, ať mu pošlou fotku svého zadku. Když ho odmítnou, nadává jim a nepřestává dál otravovat.",
